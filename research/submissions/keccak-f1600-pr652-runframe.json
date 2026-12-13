@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] current 21,044-gas kernel in EthLib runFrame for every 800-byte input",
+  "research_direction": "Grand Challenge 3: exact EthLib execution gas and termination of the current Keccak-f1600 ratchet kernel",
+  "claim": "Over pinned EthLib@7e6e4b91 (Fusaka), Kf.keccak_exec proves that every fresh frame whose code is the byte-for-byte 21,942-byte runtime credited in pq-ratchets PR 652, with exactly 800 bytes of call data, empty stack and memory, pc zero, a running error-free status, correct jump-destination set and at least 21,044 gas, halts without error, consumes exactly 21,044 gas and returns 800 bytes under runFrame. The code is straight-line, so the statement quantifies over every 800-byte input. A compressed lzd encoding of the runtime is proved equal to its raw bytes by decide +kernel. The execution proof is a 6,834-step abstract run divided into 137 segments of at most 50 steps, each checked with decide +kernel and composed through the earlier soundness theorem. The abstract interpreter and its opcode soundness proofs derive with attribution from open blueprint PR 1381 and the credited PR 650/944/1136 lineage. Its PC and MSIZE cases suffice for the seven PC and two MSIZE instructions in the new kernel. The theorem proves exact gas, halting and output length, not Keccak functional correctness of the returned bytes.",
+  "novelty": "No current blueprint record found for pq-ratchets PR 652's 21,044-gas runtime in the live PR and code search on 2026-12-13. Credited blueprint PRs 650, 944 and 1136 establish the same EthLib runFrame result for older 22,861-, 22,437- and 21,873-gas kernels. Open PR 1381 proposes the 21,460-gas PR 615 kernel. This bundle advances the exact theorem to the credited, currently strongest 21,044-gas kernel. It reproduces all 139 published PR 1381 abstract segment states exactly with an independent Python mirror before generating the new kernel's 136 intermediate states and terminal state; the 21,044-gas total agrees with the separate ratchet revm witness. A direct Lean 4.36 diagnostic against pinned EthLib@7e6e4b91 typechecks the new compressed constant, trace and theorem; hosted six-kernel review remains pending.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1381 (PASdeco, open)",
+      "relationship": "Direct predecessor: a self-contained abstract EthLib interpreter with PC and MSIZE soundness and a proposed exact run of the 21,460-gas pq-ratchets PR 615 kernel. This bundle retains the interpreter with attribution and generates the new PR 652 bytecode constant, trace and theorem; #1381 is open and its credit is not assumed."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#650, #944 and #1136",
+      "relationship": "Credited frontier-kernel series proving exact EthLib runFrame gas and output length for the older pq-ratchets PR 241, PR 322 and PR 524 runtimes. Their abstract interpreter and EthLib soundness approach is the foundation reused by #1381 and this bundle."
+    },
+    {
+      "reference": "MuncleUscles/pq-ratchets#652 (credited)",
+      "relationship": "Provides the exact 21,942-byte runtime and pinned 21,044-gas revm witness. This theorem concerns EthLib runFrame for that same bytecode; the ratchet's staged checker separately establishes Keccak permutation correctness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#214 (pr-214-20e57052bed2-8cef7b3043cb)",
+      "relationship": "Credited dependency carrying the EthLib runFrame bridge and step lemmas used directly in the proof body, as in the predecessor series."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1381",
+        "title": "Proposed EthLib runFrame theorem for pq-ratchets PR 615",
+        "authors": [
+          "PASdeco"
+        ],
+        "relationship": "Derived abstract interpreter, opcode soundness lemmas and run theorem; new work replaces bytecode, abstract trace, compressed witness and final theorem for PR 652.",
+        "priority_evidence": "Public open pull request; no credit assumed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/652",
+        "title": "Keccak-f[1600] at 21,044 gas",
+        "authors": [
+          "Th0rgal"
+        ],
+        "relationship": "Credited exact runtime and staged ratchet witness to which the new EthLib theorem applies.",
+        "priority_evidence": "Merged and credited ratchet pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/650",
+        "title": "Earlier EthLib runFrame frontier-kernel interpreter",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Original abstract interpreter and EthLib proof architecture carried through PR 944, PR 1136 and PR 1381.",
+        "priority_evidence": "Merged and credited formal proof."
+      }
+    ],
+    "discovery_basis": "Compared the current credited PR 652 runtime with the open PR 1381 interpreter's supported opcode vocabulary; reproduced all 139 predecessor abstract states exactly and generated 137 segments for the new runtime. The resulting 21,044-gas terminal state matches the ratchet's separate revm metric."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-pr652-runframe.json",
+    "reproduce": "pnp check research/submissions/keccak-f1600-pr652-runframe.json --lean under the current pinned Policy v7 protocol; selected theorem Kf.result (Kf.keccak_exec using PR 214's leadFrame)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-214-20e57052bed2-8cef7b3043cb",
+      "use": "keccak_exec turns the arun run into runFrame with PR 214's runE_frame; every step of astep_sound advances EthLib's step through PR 214's adv_of and dec1/decP/decD/decS and PR 198's step lemmas (below PR 214). The selected theorem carries leadFrame.",
+      "importance": "It is the bridge from single EthLib steps to runFrame and the source of the per-opcode step lemmas; without it each opcode step and the runFrame induction would have to be redone."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Adapted the credited Keccak PR 652 runtime into the EthLib runFrame theorem and generated and cross-checked the 6,834-step abstract trace and compressed program witness. PR 1381 (PASdeco) supplied the predecessor interpreter and soundness proof; PR 650 (PowerVANO), PR 944/1136 (PASdeco) and pq-ratchets PR 652 (Th0rgal) are attributed in source and provenance."
+  },
+  "limitations": "The theorem fixes exact EthLib gas, halting and output length for exactly 800 bytes of call data from a fresh Fusaka frame. It does not prove that the output bytes equal Keccak-f[1600] of the input; the abstract interpreter forgets memory contents. The ratchet's separate staged checker covers functional permutation correctness. No claim is made for different calldata lengths, forks or initial frame states."
+}
